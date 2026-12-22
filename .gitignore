@@ -155,3 +155,16 @@ vite.config.ts.timestamp-*
 .nx/cache
 .nx/workspace-data
 .nx/migrate-runs
+
+# Pastas de assistentes de IA e arquivos temporários
+.antigravity/
+.kiro/
+.cursor/
+.claude/
+.codex/
+.gemini/
+.vscode/
+.idea/
+.DS_Store
+Thumbs.db
+

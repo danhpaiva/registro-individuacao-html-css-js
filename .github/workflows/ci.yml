@@ -1,0 +1,100 @@
+name: CI
+
+on:
+  push:
+    branches:
+      - main
+      - develop
+  pull_request:
+    branches:
+      - main
+      - develop
+
+permissions:
+  contents: read
+
+jobs:
+  validate:
+    runs-on: ubuntu-latest
+
+    steps:
+      - name: Checkout do código
+        uses: actions/checkout@v4
+
+      - name: Configurar Node.js
+        uses: actions/setup-node@v4
+        with:
+          node-version: '20'
+
+      - name: Validar arquivos obrigatórios
+        run: |
+          set -e
+          for file in \
+            index.html \
+            README.md \
+            src/css/tokens.css \
+            src/css/base.css \
+            src/css/layout.css \
+            src/css/components.css \
+            src/js/theme.js \
+            src/js/prompts.js \
+            src/js/storage.js \
+            src/js/export.js \
+            src/js/app.js \
+            src/js/main.js; do
+            test -f "$file" || { echo "Arquivo ausente: $file"; exit 1; }
+          done
+          echo "Todos os arquivos obrigatórios estão presentes."
+
+      - name: Validar sintaxe JavaScript (node --check)
+        run: |
+          set -e
+          for file in src/js/*.js; do
+            node --check "$file"
+            echo "OK: $file"
+          done
+
+      - name: Validar HTML, referências relativas e ausência de sinks inseguros
+        run: |
+          node -e '
+            const fs = require("fs");
+            const path = require("path");
+            const html = fs.readFileSync("index.html", "utf8");
+
+            if (!/<!DOCTYPE html>/i.test(html)) throw new Error("DOCTYPE ausente");
+            if (!/<html[^>]*lang="pt-BR"/i.test(html)) throw new Error("lang=pt-BR ausente");
+            if (!/<title>.*<\/title>/is.test(html)) throw new Error("<title> ausente");
+            if (/type\s*=\s*["'\'']module["'\'']/i.test(html)) throw new Error("type=module não permitido");
+
+            const refRegex = /\b(?:src|href)=["'\'']([^"'\'']+)["'\'']/gi;
+            let match;
+            while ((match = refRegex.exec(html)) !== null) {
+              const ref = match[1];
+              if (/^(https?:|mailto:|tel:|data:|#)/i.test(ref)) continue;
+              const resolved = path.resolve(ref.split("?")[0].split("#")[0]);
+              if (!fs.existsSync(resolved)) {
+                throw new Error("Referência relativa quebrada: " + ref);
+              }
+            }
+
+            const ids = [];
+            const idRegex = /\bid=["'\'']([^"'\'']+)["'\'']/g;
+            while ((match = idRegex.exec(html)) !== null) {
+              if (ids.includes(match[1])) {
+                throw new Error("ID duplicado: " + match[1]);
+              }
+              ids.push(match[1]);
+            }
+
+            const unsafe = ["innerHTML", "outerHTML", "insertAdjacentHTML", "document.write"];
+            for (const file of fs.readdirSync("src/js").filter((f) => f.endsWith(".js"))) {
+              const content = fs.readFileSync(path.join("src/js", file), "utf8");
+              for (const sink of unsafe) {
+                if (content.includes(sink)) {
+                  throw new Error(`Sink inseguro "${sink}" encontrado em src/js/${file}`);
+                }
+              }
+            }
+
+            console.log("HTML, referências relativas, IDs e segurança validados com sucesso.");
+          '
