@@ -1,0 +1,432 @@
+<!DOCTYPE html>
+<html lang="pt-BR">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Registro — Diário Pessoal de Individuação</title>
+  <meta
+    name="description"
+    content="Caderno de campo pessoal e privado em HTML, CSS e JavaScript puros. Registros diários, perguntas de ancoragem, decisões e histórico 100% no seu navegador."
+  >
+  <meta name="theme-color" content="#2f785d">
+  <link
+    rel="icon"
+    type="image/svg+xml"
+    href="data:image/svg+xml,%3Csvg xmlns='http://www.w3.org/2000/svg' viewBox='0 0 32 32'%3E%3Crect width='32' height='32' rx='8' fill='%231e3a2f'/%3E%3Cpath d='M9 8.5A2.5 2.5 0 0 1 11.5 6H23v20H11.5A2.5 2.5 0 0 1 9 23.5v-15Z' fill='none' stroke='%23e8f2ed' stroke-width='2' stroke-linejoin='round'/%3E%3Cpath d='M13.5 11.5h6M13.5 16h6M13.5 20.5h3.5' stroke='%236ec9a8' stroke-width='2' stroke-linecap='round'/%3E%3C/svg%3E"
+  >
+
+  <style>
+    :root {
+      color-scheme: light;
+      background-color: #fafdf9;
+    }
+
+    [data-theme="dark"] {
+      color-scheme: dark;
+      background-color: #161f1c;
+    }
+  </style>
+  <script>
+    (function () {
+      var theme = 'light';
+      try {
+        var saved = window.localStorage.getItem('theme');
+        if (saved === 'dark' || saved === 'light') {
+          theme = saved;
+        } else if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      } catch (e) {
+        if (window.matchMedia && window.matchMedia('(prefers-color-scheme: dark)').matches) {
+          theme = 'dark';
+        }
+      }
+      document.documentElement.setAttribute('data-theme', theme);
+      var meta = document.querySelector('meta[name="theme-color"]');
+      if (meta) {
+        meta.setAttribute('content', theme === 'dark' ? '#1a2420' : '#2f785d');
+      }
+    })();
+  </script>
+
+  <link rel="preconnect" href="https://fonts.googleapis.com">
+  <link rel="preconnect" href="https://fonts.gstatic.com" crossorigin>
+  <link
+    rel="stylesheet"
+    href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Lexend:wght@300;400;500&display=swap"
+    media="print"
+    onload="this.media='all'"
+  >
+  <noscript>
+    <link
+      rel="stylesheet"
+      href="https://fonts.googleapis.com/css2?family=Inter:wght@300;400;500&family=Lexend:wght@300;400;500&display=swap"
+    >
+  </noscript>
+
+  <link rel="stylesheet" href="src/css/tokens.css">
+  <link rel="stylesheet" href="src/css/base.css">
+  <link rel="stylesheet" href="src/css/layout.css">
+  <link rel="stylesheet" href="src/css/components.css">
+
+  <script src="src/js/theme.js" defer></script>
+  <script src="src/js/prompts.js" defer></script>
+  <script src="src/js/storage.js" defer></script>
+  <script src="src/js/export.js" defer></script>
+  <script src="src/js/app.js" defer></script>
+  <script src="src/js/main.js" defer></script>
+</head>
+<body>
+  <a class="skip-to-content" href="#main-content">Pular para o conteúdo principal</a>
+
+  <header class="site-header">
+    <div class="header-inner">
+      <a class="brand" href="#main-content" aria-label="Registro — Caderno de campo pessoal">
+        <svg class="brand-mark" viewBox="0 0 28 28" fill="none" aria-hidden="true">
+          <rect x="4" y="3" width="20" height="22" rx="3" stroke="currentColor" stroke-width="1.75"/>
+          <path d="M9 3v22M12.5 9.5h7M12.5 14h7M12.5 18.5h4.5" stroke="currentColor" stroke-width="1.75" stroke-linecap="round"/>
+        </svg>
+        <span class="brand-text">
+          <span class="brand-title">Registro</span>
+          <span class="brand-subtitle">Caderno de campo</span>
+        </span>
+      </a>
+
+      <nav class="primary-nav" aria-label="Seções do diário">
+        <div class="tab-list" role="tablist" aria-label="Alternar entre registro de hoje e histórico">
+          <button
+            id="tab-hoje"
+            class="tab-button"
+            type="button"
+            role="tab"
+            aria-selected="true"
+            aria-controls="panel-hoje"
+          >Hoje</button>
+          <button
+            id="tab-historico"
+            class="tab-button"
+            type="button"
+            role="tab"
+            aria-selected="false"
+            aria-controls="panel-historico"
+            tabindex="-1"
+          >Histórico</button>
+        </div>
+      </nav>
+
+      <button
+        class="theme-toggle"
+        type="button"
+        aria-pressed="false"
+        aria-label="Tema claro ativo. Alternar para tema escuro"
+      >
+        <svg class="theme-icon icon-sun" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <circle cx="10" cy="10" r="3.5" stroke="currentColor" stroke-width="1.6"/>
+          <path d="M10 2.2v2M10 15.8v2M2.2 10h2M15.8 10h2M4.5 4.5l1.4 1.4M14.1 14.1l1.4 1.4M15.5 4.5l-1.4 1.4M5.9 14.1l-1.4 1.4" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+        </svg>
+        <svg class="theme-icon icon-moon" viewBox="0 0 20 20" fill="none" aria-hidden="true">
+          <path d="M16.2 12.6A6.8 6.8 0 0 1 7.4 3.8a6.9 6.9 0 1 0 8.8 8.8Z" stroke="currentColor" stroke-width="1.6" stroke-linejoin="round"/>
+        </svg>
+        <span class="theme-label">Claro</span>
+      </button>
+      <span class="theme-announcer visually-hidden" aria-live="polite"></span>
+    </div>
+  </header>
+
+  <main id="main-content" class="site-main" tabindex="-1">
+    <!-- Painel: Hoje -->
+    <section
+      id="panel-hoje"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-hoje"
+    >
+      <div class="panel-stack">
+        <div class="intro-strip">
+          <div>
+            <h1 class="intro-title">Caderno do dia</h1>
+            <p class="intro-note">Não existe resposta certa ou errada. Uma frase curta ou “não sei” também vale.</p>
+          </div>
+          <span class="privacy-tag">
+            <svg viewBox="0 0 20 20" fill="none" aria-hidden="true">
+              <path d="M6.5 9V6.5a3.5 3.5 0 0 1 7 0V9" stroke="currentColor" stroke-width="1.6" stroke-linecap="round"/>
+              <rect x="4" y="9" width="12" height="8.2" rx="2" stroke="currentColor" stroke-width="1.6"/>
+            </svg>
+            Salvo só neste navegador
+          </span>
+        </div>
+
+        <section class="journal-card date-bar" aria-label="Seleção de data">
+          <div class="date-controls">
+            <div class="date-nav-group">
+              <button
+                id="btn-prev-day"
+                class="btn btn-icon"
+                type="button"
+                aria-label="Ir para o dia anterior"
+              >&larr;</button>
+              <label for="entry-date" class="visually-hidden">Data do registro</label>
+              <input id="entry-date" class="date-input" type="date">
+              <button
+                id="btn-next-day"
+                class="btn btn-icon"
+                type="button"
+                aria-label="Ir para o próximo dia"
+              >&rarr;</button>
+            </div>
+            <button id="btn-go-today" class="btn btn-sm btn-ghost" type="button">Ir para hoje</button>
+          </div>
+          <div class="date-meta-row">
+            <p id="date-readable" class="date-readable"></p>
+            <p id="save-status" class="save-status" role="status" aria-live="polite"></p>
+          </div>
+        </section>
+
+        <section class="journal-card" aria-labelledby="heading-state">
+          <div class="field-header">
+            <h2 id="heading-state" class="field-label">Como você chega hoje?</h2>
+            <span class="field-sub">Opcional · 1 clique</span>
+          </div>
+          <div class="state-grid" role="group" aria-label="Estado do dia">
+            <button class="state-pill" type="button" data-state="foco" aria-pressed="false">Foco</button>
+            <button class="state-pill" type="button" data-state="cansaco" aria-pressed="false">Cansaço</button>
+            <button class="state-pill" type="button" data-state="tensao" aria-pressed="false">Tensão</button>
+            <button class="state-pill" type="button" data-state="clareza" aria-pressed="false">Clareza</button>
+          </div>
+        </section>
+
+        <section class="journal-card">
+          <div class="field-header">
+            <label for="field-focus" class="field-label">O que realmente importa hoje?</label>
+            <span class="field-sub">Uma linha direta</span>
+          </div>
+          <input
+            id="field-focus"
+            class="field-input"
+            type="text"
+            maxlength="300"
+            autocomplete="off"
+            placeholder="Ex.: resolver aquela conversa sem fugir do assunto"
+          >
+        </section>
+
+        <section class="journal-card" aria-labelledby="prompt-question">
+          <div class="prompt-top">
+            <span id="prompt-category" class="prompt-badge">Persona</span>
+            <button id="btn-next-prompt" class="btn btn-sm" type="button">Trocar pergunta</button>
+          </div>
+          <h2 id="prompt-question" class="prompt-question"></h2>
+          <details id="prompt-hint-details" class="prompt-hint">
+            <summary>Precisa de uma pista?</summary>
+            <p id="prompt-hint-text" class="prompt-hint-text"></p>
+          </details>
+          <label for="field-reflection" class="visually-hidden">Sua reflexão sobre a pergunta do dia</label>
+          <textarea
+            id="field-reflection"
+            class="field-textarea field-textarea--tall"
+            maxlength="20000"
+            placeholder="Escreva do jeito que vier — sem filtro e sem tentar soar bem."
+          ></textarea>
+        </section>
+
+        <section class="journal-card">
+          <div class="field-header">
+            <label for="field-nightly" class="field-label">O que foi real hoje e o que foi só ruído?</label>
+            <span class="field-sub">Revisão noturna opcional</span>
+          </div>
+          <textarea
+            id="field-nightly"
+            class="field-textarea field-textarea--compact"
+            maxlength="10000"
+            placeholder="O que teve peso de verdade e o que só drenou energia à toa?"
+          ></textarea>
+        </section>
+
+        <section class="journal-card">
+          <details id="decision-details" class="decision-block">
+            <summary>
+              <span class="decision-summary-left">
+                <span class="decision-summary-title">Decisão ou atrito</span>
+                <span class="decision-summary-desc">Opcional · bom para reler meses depois e enxergar padrões</span>
+              </span>
+              <span class="decision-summary-right">
+                <span id="decision-indicator" class="chip chip--accent" hidden>Registrado</span>
+                <span class="decision-toggle-mark" aria-hidden="true">+</span>
+              </span>
+            </summary>
+            <div class="decision-fields">
+              <div class="field-group">
+                <label for="field-decision-category" class="field-group-label">Categoria</label>
+                <select id="field-decision-category" class="field-select">
+                  <option value="">Sem categoria</option>
+                  <option value="trabalho">Trabalho</option>
+                  <option value="dinheiro">Dinheiro</option>
+                  <option value="limites">Limites</option>
+                  <option value="relacionamentos">Relacionamentos</option>
+                </select>
+              </div>
+              <div class="field-group">
+                <label for="field-decision-choice" class="field-group-label">Escolha feita</label>
+                <input
+                  id="field-decision-choice"
+                  class="field-input"
+                  type="text"
+                  maxlength="500"
+                  autocomplete="off"
+                  placeholder="O que você decidiu fazer (ou deixar de fazer)?"
+                >
+              </div>
+              <div class="field-group">
+                <label for="field-decision-reason" class="field-group-label">Motivo real por trás dela</label>
+                <textarea
+                  id="field-decision-reason"
+                  class="field-textarea field-textarea--compact"
+                  maxlength="10000"
+                  placeholder="O que realmente pesou: medo, alívio, dever, cansaço, convicção?"
+                ></textarea>
+              </div>
+            </div>
+          </details>
+        </section>
+
+        <div class="day-actions">
+          <div class="confirm-group">
+            <button id="btn-delete-day" class="btn btn-sm btn-danger" type="button" disabled>Apagar registro deste dia</button>
+            <button id="btn-cancel-delete-day" class="btn btn-sm btn-ghost" type="button" hidden>Cancelar</button>
+            <span id="delete-day-hint" class="confirm-hint" hidden>Clique novamente para confirmar.</span>
+          </div>
+          <span class="field-sub">Auto-save ativo · nenhum dado sai deste navegador</span>
+        </div>
+      </div>
+    </section>
+
+    <!-- Painel: Histórico -->
+    <section
+      id="panel-historico"
+      class="tab-panel"
+      role="tabpanel"
+      aria-labelledby="tab-historico"
+      hidden
+    >
+      <div class="panel-stack">
+        <div class="intro-strip">
+          <div>
+            <h1 class="intro-title">Histórico</h1>
+            <p id="history-summary" class="history-summary">Nenhum registro salvo ainda.</p>
+          </div>
+        </div>
+
+        <section id="on-this-day-card" class="journal-card on-this-day" aria-labelledby="otd-heading" hidden>
+          <h2 id="otd-heading" class="section-heading">Neste dia no passado</h2>
+          <p class="section-desc">Registros salvos no mesmo dia em meses ou anos anteriores.</p>
+          <div id="otd-list" class="otd-list"></div>
+        </section>
+
+        <section class="journal-card filters-bar" aria-label="Busca e filtros do histórico">
+          <div class="field-group">
+            <label for="history-search" class="field-group-label">Buscar nos registros</label>
+            <input
+              id="history-search"
+              class="field-input"
+              type="search"
+              autocomplete="off"
+              placeholder="Palavra-chave (ignora acentos e maiúsculas)"
+            >
+          </div>
+          <div class="filters-row">
+            <div class="field-group">
+              <label for="filter-month" class="field-group-label">Mês</label>
+              <select id="filter-month" class="field-select">
+                <option value="">Todos os meses</option>
+              </select>
+            </div>
+            <div class="field-group">
+              <label for="filter-state" class="field-group-label">Estado</label>
+              <select id="filter-state" class="field-select">
+                <option value="">Todos os estados</option>
+                <option value="foco">Foco</option>
+                <option value="cansaco">Cansaço</option>
+                <option value="tensao">Tensão</option>
+                <option value="clareza">Clareza</option>
+              </select>
+            </div>
+          </div>
+          <div class="filters-bottom">
+            <label class="toggle-check">
+              <input id="filter-decisions" type="checkbox">
+              <span>Apenas decisões / atritos</span>
+            </label>
+            <button id="btn-clear-filters" class="btn btn-sm btn-ghost" type="button" hidden>Limpar filtros</button>
+          </div>
+        </section>
+
+        <section aria-labelledby="entries-heading">
+          <h2 id="entries-heading" class="visually-hidden">Registros encontrados</h2>
+          <div id="entries-list" class="entries-list" aria-live="polite"></div>
+        </section>
+
+        <section class="journal-card backup-card" aria-labelledby="backup-heading">
+          <h2 id="backup-heading" class="section-heading">Backup e privacidade</h2>
+          <p class="section-desc">
+            Tudo fica guardado apenas neste navegador. Exportar um arquivo de tempos em tempos protege seus registros caso você troque de aparelho ou limpe os dados do site.
+          </p>
+          <div class="backup-actions">
+            <button id="btn-export-json" class="btn btn-sm btn-primary" type="button">Exportar .json</button>
+            <button id="btn-import-json" class="btn btn-sm" type="button">Importar .json</button>
+            <input id="input-import-file" class="visually-hidden" type="file" accept=".json,application/json">
+            <button id="btn-export-md" class="btn btn-sm" type="button">Exportar .md</button>
+            <button id="btn-print" class="btn btn-sm btn-ghost" type="button">Imprimir / PDF</button>
+          </div>
+          <p id="backup-status" class="backup-status" role="status" aria-live="polite"></p>
+
+          <div id="import-confirm-panel" class="import-panel" role="region" aria-labelledby="import-summary" hidden>
+            <p id="import-summary" class="import-summary"></p>
+            <fieldset class="import-modes">
+              <legend>Como deseja aplicar este backup?</legend>
+              <label class="radio-option">
+                <input type="radio" name="import-mode" value="merge" checked>
+                <span><strong>Mesclar</strong> com os registros atuais (em datas repetidas, mantém o mais recente).</span>
+              </label>
+              <label class="radio-option">
+                <input type="radio" name="import-mode" value="replace">
+                <span><strong>Substituir tudo</strong> pelo conteúdo do arquivo importado.</span>
+              </label>
+            </fieldset>
+            <div class="confirm-group">
+              <button id="btn-confirm-import" class="btn btn-sm btn-primary" type="button">Confirmar importação</button>
+              <button id="btn-cancel-import" class="btn btn-sm btn-ghost" type="button">Cancelar</button>
+            </div>
+          </div>
+
+          <div class="backup-danger-zone">
+            <span class="backup-danger-desc">Remover definitivamente todos os registros deste navegador.</span>
+            <div class="confirm-group">
+              <button id="btn-clear-all" class="btn btn-sm btn-danger" type="button" disabled>Limpar tudo</button>
+              <button id="btn-cancel-clear-all" class="btn btn-sm btn-ghost" type="button" hidden>Cancelar</button>
+            </div>
+          </div>
+        </section>
+      </div>
+    </section>
+  </main>
+
+  <footer class="site-footer">
+    <hr class="footer-divider">
+    <p class="footer-care">
+      Este é um caderno de reflexão pessoal e não substitui psicoterapia nem acompanhamento médico. Se o peso estiver grande demais para lidar sozinho, procure apoio: no Brasil, o
+      <a href="tel:188">CVV atende gratuitamente e em sigilo 24h pelo 188</a>
+      ou pelo chat em
+      <a href="https://cvv.org.br/" target="_blank" rel="noopener noreferrer">cvv.org.br</a>.
+    </p>
+    <div class="footer-links">
+      <a href="https://danhpaiva.github.io/individuacao-reflexoes-html-css-js/" target="_blank" rel="noopener noreferrer">
+        Projeto anterior: Individuação — Reflexões
+      </a>
+      <span class="footer-sep" aria-hidden="true">·</span>
+      <a href="https://github.com/danhpaiva/registro-individuacao-html-css-js" target="_blank" rel="noopener noreferrer">
+        GitHub
+      </a>
+    </div>
+  </footer>
+</body>
+</html>

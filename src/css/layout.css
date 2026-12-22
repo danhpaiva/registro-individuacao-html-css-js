@@ -1,0 +1,327 @@
+/* ========================================
+   LAYOUT GLOBAL, HEADER, ABAS E FOOTER
+   ======================================== */
+
+.site-header {
+  position: sticky;
+  top: 0;
+  z-index: 100;
+  height: var(--header-height);
+  background-color: var(--header-bg);
+  border-bottom: 1px solid var(--border-color);
+  backdrop-filter: blur(12px);
+  -webkit-backdrop-filter: blur(12px);
+  transition: background-color var(--transition-smooth), border-color var(--transition-smooth);
+}
+
+.header-inner {
+  max-width: var(--max-width);
+  height: 100%;
+  margin: 0 auto;
+  padding: 0 var(--space-sm);
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 0.75rem;
+}
+
+.brand {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.6rem;
+  min-width: 0;
+  color: var(--text-color);
+  text-decoration: none;
+}
+
+.brand-mark {
+  width: 28px;
+  height: 28px;
+  flex-shrink: 0;
+  color: var(--accent-color);
+}
+
+.brand-text {
+  display: flex;
+  flex-direction: column;
+  line-height: 1.15;
+}
+
+.brand-title {
+  font-family: var(--font-serif);
+  font-size: 1.02rem;
+  font-weight: 500;
+  letter-spacing: -0.02em;
+  color: var(--text-color);
+  white-space: nowrap;
+}
+
+.brand-subtitle {
+  font-size: 0.72rem;
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+/* Abas principais */
+.primary-nav {
+  display: flex;
+  align-items: center;
+}
+
+.tab-list {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.25rem;
+  padding: 0.25rem;
+  border-radius: 999px;
+  background-color: var(--bg-secondary);
+  border: 1px solid var(--border-color);
+}
+
+.tab-button {
+  appearance: none;
+  border: 0;
+  background: transparent;
+  color: var(--text-secondary);
+  font-family: var(--font-sans);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  padding: 0.42rem 0.9rem;
+  border-radius: 999px;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: background-color var(--transition-fast), color var(--transition-fast), box-shadow var(--transition-fast);
+}
+
+.tab-button:hover {
+  color: var(--text-color);
+}
+
+.tab-button[aria-selected="true"] {
+  background-color: var(--bg-color);
+  color: var(--text-color);
+  box-shadow: 0 2px 8px rgba(30, 58, 47, 0.08);
+}
+
+[data-theme="dark"] .tab-button[aria-selected="true"] {
+  background-color: var(--accent-soft);
+  color: var(--text-color);
+  box-shadow: none;
+}
+
+/* Alternador de tema */
+.theme-toggle {
+  appearance: none;
+  display: inline-flex;
+  align-items: center;
+  gap: 0.4rem;
+  padding: 0.42rem 0.75rem;
+  border: 1px solid var(--border-color);
+  border-radius: 999px;
+  background-color: var(--bg-surface);
+  color: var(--text-secondary);
+  font-size: var(--text-xs);
+  font-weight: 500;
+  cursor: pointer;
+  white-space: nowrap;
+  transition: border-color var(--transition-fast), color var(--transition-fast), background-color var(--transition-fast);
+}
+
+.theme-toggle:hover {
+  border-color: var(--accent-color);
+  color: var(--text-color);
+}
+
+.theme-icon {
+  width: 15px;
+  height: 15px;
+  flex-shrink: 0;
+}
+
+.icon-moon {
+  display: none;
+}
+
+[data-theme="dark"] .icon-sun {
+  display: none;
+}
+
+[data-theme="dark"] .icon-moon {
+  display: block;
+}
+
+/* Garante contraste adequado do skip link também no modo escuro */
+[data-theme="dark"] .skip-to-content {
+  color: #10201a;
+}
+
+/* Controles nativos de formulário */
+input,
+select {
+  font: inherit;
+  color: inherit;
+}
+
+/* Área principal */
+.site-main {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: var(--space-md) var(--space-sm) var(--space-lg);
+}
+
+.tab-panel[hidden] {
+  display: none;
+}
+
+.panel-stack {
+  display: flex;
+  flex-direction: column;
+  gap: var(--space-sm);
+}
+
+/* Cabeçalho introdutório discreto */
+.intro-strip {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  justify-content: space-between;
+  gap: 0.5rem 1rem;
+  padding-bottom: 0.25rem;
+}
+
+.intro-title {
+  font-family: var(--font-serif);
+  font-size: var(--text-xl);
+  font-weight: 400;
+  letter-spacing: -0.025em;
+  line-height: 1.2;
+  color: var(--text-color);
+}
+
+.intro-note {
+  font-size: var(--text-sm);
+  color: var(--text-secondary);
+  font-weight: 300;
+  max-width: 58ch;
+}
+
+.privacy-tag {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.35rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+  white-space: nowrap;
+}
+
+.privacy-tag svg {
+  width: 14px;
+  height: 14px;
+  color: var(--accent-color);
+  flex-shrink: 0;
+}
+
+/* Rodapé */
+.site-footer {
+  max-width: var(--max-width);
+  margin: 0 auto;
+  padding: 0 var(--space-sm) var(--space-md);
+}
+
+.footer-divider {
+  border: 0;
+  border-top: 1px solid var(--border-color);
+  margin-bottom: var(--space-sm);
+}
+
+.footer-care {
+  font-size: var(--text-xs);
+  line-height: 1.65;
+  color: var(--text-secondary);
+  margin-bottom: 0.9rem;
+  max-width: 68ch;
+}
+
+.footer-links {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.5rem 1.25rem;
+  font-size: var(--text-xs);
+  color: var(--text-muted);
+}
+
+.site-footer a {
+  color: var(--accent-color);
+  text-decoration: underline;
+  text-decoration-thickness: 1px;
+  text-underline-offset: 3px;
+  transition: color var(--transition-fast);
+}
+
+.site-footer a:hover {
+  color: var(--accent-hover);
+}
+
+.footer-sep {
+  color: var(--border-color);
+  user-select: none;
+}
+
+/* Foco visível em modo de alto contraste / forced-colors */
+@media (forced-colors: active) {
+  :focus,
+  :focus-visible {
+    outline: 2px solid Highlight;
+    outline-offset: 2px;
+  }
+
+  .tab-button[aria-selected="true"],
+  .state-pill[aria-pressed="true"],
+  .btn-primary,
+  .btn-danger.is-confirming {
+    border: 2px solid ButtonText;
+  }
+}
+
+/* Responsividade */
+@media (max-width: 600px) {
+  .header-inner {
+    gap: 0.45rem;
+    padding: 0 0.75rem;
+  }
+
+  .brand-subtitle {
+    display: none;
+  }
+
+  .tab-button {
+    padding: 0.38rem 0.68rem;
+  }
+
+  .theme-label {
+    display: none;
+  }
+
+  .theme-toggle {
+    padding: 0.45rem;
+  }
+
+  .site-main {
+    padding: var(--space-sm) 0.85rem var(--space-md);
+  }
+
+  .site-footer {
+    padding: 0 0.85rem var(--space-md);
+  }
+
+  .footer-sep {
+    display: none;
+  }
+
+  .footer-links {
+    flex-direction: column;
+    align-items: flex-start;
+    gap: 0.4rem;
+  }
+}
